@@ -1,114 +1,101 @@
-# Smart Bin Monitoring
+# Smart Bin — IoT Manajemen Sampah Real-Time
 
-Sistem pemantauan tempat sampah berbasis IoT: **ESP32** membaca kadar gas (MQ-135) dan tingkat isi (HC-SR04), mengirim data ke **Firebase Realtime Database**, lalu **aplikasi Android** menampilkan status secara realtime dan memberi notifikasi.
+Prototipe sistem tempat sampah pintar berbasis IoT untuk kawasan perumahan. **ESP32** membaca kadar gas pembusukan (MQ-135) dan volume sampah (HC-SR04), mengirim data ke **Firebase Realtime Database** setiap 30 detik, lalu **aplikasi Android** multi-role menampilkannya secara realtime kepada pemilik rumah dan petugas kebersihan.
 
-> Project Based Learning — Mata Kuliah Aplikasi IoT, Semester 6.
+> Project Based Learning — Mata Kuliah Aplikasi IoT, Semester 6
+> Jurusan Teknik Informatika dan Komputer, Politeknik Negeri Ujung Pandang
 
-```
-┌────────────┐   WiFi / HTTPS   ┌──────────────────────┐   realtime   ┌─────────────────┐
-│   ESP32    │ ───────────────► │ Firebase Realtime DB │ ◄──────────► │ Aplikasi Android│
-│ MQ-135     │                  │  trash_bins/         │              │ Pemilik rumah   │
-│ HC-SR04    │                  │  history/            │              │ Petugas         │
-│ Buzzer     │                  │  users/              │              └─────────────────┘
-└────────────┘                  └──────────────────────┘
-```
+## Latar belakang
 
-## Fitur
+Di Perumahan Bumi Findaria Mas 2, Maros, sampah diangkut terjadwal 2–3 kali seminggu tanpa informasi kondisi tempat sampah. Penghuni tidak tahu kapan sampah mulai berbau atau penuh, sedangkan petugas harus memeriksa seluruh area tanpa tahu lokasi mana yang paling mendesak. Smart Bin menyediakan data objektif dan realtime untuk keduanya.
 
-**Alat (ESP32)**
-- Membaca gas (ppm, kurva NH₃ MQ-135, kalibrasi R0 otomatis) dan jarak sampah (median 5 sampel).
-- Menentukan status **AMAN / WASPADA / BERBAHAYA**, buzzer berbunyi saat berbahaya.
-- Mengirim data tiap 30 detik dan **mencatat riwayat perubahan status** sendiri, sehingga riwayat tetap lengkap walau aplikasi tertutup.
-- Setup WiFi tanpa coding ulang: alat membuka hotspot `SmartBin-Out-XXXX` / `SmartBin-In-XXXX`, lalu aplikasi mengirim SSID/password WiFi rumah.
-- Saat pemilik menekan **Lepas Alat** di aplikasi, alat otomatis kembali ke mode setup.
+## Arsitektur
 
-**Aplikasi Android**
-- Login/registrasi (Firebase Auth) dengan dua peran: **pemilik rumah** dan **petugas**.
-- Pemilik: dashboard realtime, tambah/lepas alat, riwayat status, profil.
-- Petugas: daftar semua tempat sampah *outdoor*, diurutkan dari prioritas angkut tertinggi.
-- Notifikasi saat status berubah ke WASPADA/BERBAHAYA (foreground service).
+<p align="center"><img src="docs/images/arsitektur.jpg" width="600" alt="Arsitektur empat lapisan Smart Bin"></p>
+
+| Lapisan | Komponen |
+|---|---|
+| Sensor | MQ-135, HC-SR04, ESP32 |
+| Komunikasi | WiFi internal ESP32 + library Firebase ESP Client (HTTPS) |
+| Cloud | Firebase Realtime Database + Authentication |
+| Aplikasi | Android (Kotlin) dengan role *homeowner* dan *officer* |
+
+## Perangkat
+
+| Smart Bin Indoor | Smart Bin Outdoor |
+|---|---|
+| <img src="docs/images/prototipe-indoor.jpg" width="300"> | <img src="docs/images/prototipe-outdoor.jpg" width="300"> |
+| MQ-135 + buzzer: memantau gas sampah di dalam rumah | MQ-135 + HC-SR04: memantau gas **dan** volume, terlihat oleh petugas |
+
+| Status | Gas (ADC MQ-135) | Volume (outdoor) |
+|---|---|---|
+| 🟢 AMAN | < 1.500 (≈ 0–5 ppm) | < 60% |
+| 🟡 WASPADA | 1.500 – 1.599 (≈ 5–10 ppm) | 60% – 84% |
+| 🔴 BERBAHAYA | ≥ 1.600 (> 10 ppm) | ≥ 85% |
+
+## Aplikasi
+
+| Home | Konfigurasi | Riwayat | Petugas |
+|---|---|---|---|
+| <img src="docs/images/app-home.jpg" width="190"> | <img src="docs/images/app-konfigurasi.jpg" width="190"> | <img src="docs/images/app-riwayat.jpg" width="190"> | <img src="docs/images/app-petugas.jpg" width="190"> |
+
+- **Pemilik rumah**: pantau semua alat sendiri secara realtime, hubungkan alat baru tanpa coding (WiFi provisioning), lihat riwayat perubahan status, dan terima notifikasi saat WASPADA/BERBAHAYA.
+- **Petugas**: dashboard semua tempat sampah outdoor, diurutkan otomatis dari prioritas angkut tertinggi, lengkap dengan nama pemilik dan alamat.
+
+## Hasil pengujian
+
+| Aspek | Hasil |
+|---|---|
+| Akurasi deteksi gas MQ-135 | 92,3% |
+| Error pengukuran jarak HC-SR04 | rata-rata 0,65 cm |
+| Latensi ESP32 → aplikasi | rata-rata 1,23 detik |
+| Keberhasilan pairing | 100% (rata-rata 28,9 detik) |
+| Fungsionalitas multi-role | 100% |
+
+Detail lengkap ada di [docs/pengujian.md](docs/pengujian.md).
+
+## Dokumentasi
+
+| Dokumen | Isi |
+|---|---|
+| [docs/alat.md](docs/alat.md) | Komponen, rangkaian, logika status, state machine firmware, API provisioning, instalasi, troubleshooting |
+| [docs/aplikasi.md](docs/aplikasi.md) | Role, tampilan, alur pairing/lepas alat, notifikasi, struktur kode, rules keamanan, build |
+| [docs/pengujian.md](docs/pengujian.md) | Tabel hasil pengujian sensor, latensi, pairing, dan fungsionalitas |
 
 ## Struktur repo
 
 ```
 SmartBin/
-├── app/                      # Aplikasi Android (Kotlin)
-│   └── src/main/java/com/smartbin/monitoring/
-│       ├── repository/       # Akses Firebase
-│       ├── ui/auth/          # Splash, register
-│       ├── ui/homeowner/     # Home, Config, History, Profile
-│       ├── ui/officer/       # Dashboard petugas
-│       └── BinMonitorService.kt
-├── firmware/smart_bin/       # Firmware ESP32 (Arduino)
-│   ├── smart_bin.ino
-│   ├── config.h              # pin, tipe alat, ambang batas
-│   └── secrets.example.h     # template kredensial Firebase
-└── database.rules.json       # Security rules Realtime Database
+├── app/                    # Aplikasi Android (Kotlin)
+├── firmware/
+│   ├── indoor_bin/         # Firmware Smart Bin Indoor  (MQ-135 + buzzer)
+│   └── outdoor_bin/        # Firmware Smart Bin Outdoor (MQ-135 + HC-SR04)
+├── docs/                   # Dokumentasi + gambar
+└── database.rules.json     # Security rules Firebase Realtime Database
 ```
 
-## Perangkat keras
+## Mulai cepat
 
-| Komponen | Pin ESP32 | Catatan |
-|---|---|---|
-| MQ-135 AO | GPIO34 | Lewat pembagi tegangan 10k (atas) / 20k (bawah). Modul 5V, ADC ESP32 maks 3.3V |
-| MQ-135 VCC | 5V (VIN) | |
-| HC-SR04 Trig | GPIO26 | Hanya tipe *outdoor* |
-| HC-SR04 Echo | GPIO27 | Lewat pembagi tegangan (Echo bertegangan 5V) |
-| HC-SR04 VCC | 5V (VIN) | |
-| Buzzer | GPIO32 | |
-| Tombol BOOT | GPIO0 | Tahan 5 detik saat menyala untuk reset konfigurasi WiFi |
+1. **Firebase**: buat project, aktifkan *Authentication (Email/Password)* dan *Realtime Database*, lalu tempel isi [`database.rules.json`](database.rules.json) ke tab **Rules**.
+2. **Aplikasi**: unduh `google-services.json` (package `com.smartbin.monitoring`) ke folder `app/`, buka di Android Studio, lalu **Run**.
+3. **Alat**: di `firmware/indoor_bin` atau `firmware/outdoor_bin`, salin `secrets.example.h` menjadi `secrets.h` dan isi kredensial Firebase, lalu upload lewat Arduino IDE. Library yang dibutuhkan: *Firebase Arduino Client Library for ESP8266 and ESP32* dan *ArduinoJson*.
+4. **Pairing**: nyalakan alat, buka tab **Konfigurasi** → **Cari Alat Smart Bin**, sambungkan HP ke hotspot `SmartBin-...` (password `smartbin123`), lalu kirim SSID/password WiFi rumah.
 
-Sensor ultrasonik dipasang di tutup menghadap ke bawah. `BIN_HEIGHT_CM` di `config.h` = jarak sensor ke dasar tempat sampah.
+Untuk membuat akun petugas, daftar lewat aplikasi lalu ubah `users/{uid}/role` menjadi `"officer"` di Firebase Console.
 
 ## Struktur data Firebase
 
 ```
-users/{uid}
-  name, owner_name, house_number, location, role ("homeowner"|"officer"), fcm_token
-  bin_ids/{binId}: true
-
-trash_bins/{binId}               # binId = "bin_" + MAC ESP32
-  owner_uid, owner_name, location, house_number, type ("indoor"|"outdoor")
-  gas_ppm, adc_value, distance_cm, fill_percent, status, last_updated (epoch detik)
-
-history/{binId}/{pushId}
-  status, note, gas_ppm, fill_percent, distance_cm, bin_type, timestamp
+users/{uid}          name, owner_name, house_number, location, role, fcm_token, bin_ids/{binId}: true
+trash_bins/{binId}   owner_uid, owner_name, location, house_number, type,
+                     gas_ppm, adc_value, distance_cm, fill_percent, status, last_updated
+history/{binId}/{id} status, note, gas_ppm, fill_percent, distance_cm, bin_type, timestamp
 ```
 
-| Status | Gas | Isi (*outdoor*) |
-|---|---|---|
-| AMAN | ≤ 5 ppm | < 60% |
-| WASPADA | > 5 ppm | ≥ 60% |
-| BERBAHAYA | > 10 ppm | ≥ 85% |
+## Tim
 
-## Cara menjalankan
-
-### 1. Firebase
-1. Buat project di [Firebase Console](https://console.firebase.google.com), aktifkan **Authentication → Email/Password** dan **Realtime Database**.
-2. Tempel isi `database.rules.json` ke **Realtime Database → Rules**, lalu **Publish**.
-3. Tambahkan aplikasi Android dengan package `com.smartbin.monitoring`, unduh `google-services.json` ke folder `app/`.
-4. Akun **petugas** dibuat manual: daftar lewat aplikasi, lalu ubah `users/{uid}/role` menjadi `"officer"` di console. Aplikasi tidak mengizinkan pengguna mengubah role sendiri.
-
-### 2. Aplikasi Android
-Buka folder ini di Android Studio, tunggu Gradle sync, lalu **Run**. Minimal Android 7.0 (API 24).
-
-### 3. Firmware ESP32
-1. Arduino IDE → Board **ESP32 Dev Module**.
-2. Install library **Firebase Arduino Client Library for ESP8266 and ESP32** (Mobizt) v4.x lewat Library Manager.
-3. Salin `firmware/smart_bin/secrets.example.h` menjadi `secrets.h`, isi `FIREBASE_HOST` dan `FIREBASE_AUTH` (Project settings → Service accounts → Database secrets).
-4. Atur `BIN_TYPE` (`"outdoor"`/`"indoor"`) dan `BIN_HEIGHT_CM` di `config.h`, lalu upload.
-5. Saat pertama menyala, letakkan sensor di **udara bersih**: alat memanaskan MQ-135 selama 60 detik lalu menyimpan nilai R0. Hasil terbaik didapat jika sensor sudah dipanaskan 24 jam sebelumnya. Nilai R0 bisa juga diisi manual lewat `MQ135_R0_KOHM`.
-
-### 4. Menghubungkan alat ke akun
-1. Nyalakan ESP32. Alat membuka hotspot `SmartBin-Out-XXXX` (password `smartbin123`).
-2. Di aplikasi: tab **Config** → **Cari Alat Smart Bin** → **Hubungkan**, lalu sambungkan HP ke hotspot tersebut.
-3. Kembali ke aplikasi, tekan **Simpan dan Hubungkan**, isi SSID/password WiFi rumah.
-4. ESP32 restart, terhubung ke WiFi, dan mendaftarkan diri ke akun. Aplikasi menampilkan "Alat berhasil terhubung!".
-
-Jika password WiFi salah, alat membuka hotspot lagi selama 3 menit untuk dikonfigurasi ulang.
-
-## Keterbatasan
-
-- **Notifikasi** dikirim oleh foreground service di HP, sehingga hanya muncul saat service berjalan. Di Android 15, service tipe *dataSync* dibatasi sekitar 6 jam per hari. Solusi permanen: Cloud Functions + FCM.
-- **Firmware memakai *legacy database secret***, yang memiliki akses penuh ke database. Jangan pernah meng-commit `secrets.h`. Untuk produksi, ganti dengan akun autentikasi khusus perangkat.
-- Nilai ppm adalah **estimasi** dari kurva datasheet. Untuk akurasi, kalibrasi dengan alat ukur gas pembanding.
+Kelompok 2:
+- Ismi Batari Agung
+- Muhammad Athaillah Baharuddin
+- Agustinus Rioland
+- Muh. Iqbal Azzahir
