@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Placeholder: Ganti dengan gambar PNG dari drawable Anda -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#2E7D32"
+        android:pathData="M1,9l2,2c2.88,-2.88 6.79,-4.08 10.53,-3.62l1.19,-2.56C10.29,4.21 5.51,5.93 1,9zM12,17l3,-3.26C13.98,12.67 13,12 12,12s-1.98,0.67-3,1.74L12,17zM23,7l-2,-2 -8.97,9.03L9,11l-2,2 4,4z"/>
+</vector>

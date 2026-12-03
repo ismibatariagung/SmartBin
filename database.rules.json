@@ -1,0 +1,26 @@
+{
+  "rules": {
+    "users": {
+      "$uid": {
+        ".read": "auth != null && (auth.uid === $uid || root.child('users').child(auth.uid).child('role').val() === 'officer')",
+        ".write": "auth != null && auth.uid === $uid",
+        "role": {
+          ".validate": "newData.val() === 'homeowner' || newData.val() === data.val()"
+        }
+      }
+    },
+    "trash_bins": {
+      ".read": "auth != null && root.child('users').child(auth.uid).child('role').val() === 'officer'",
+      "$binId": {
+        ".read": "auth != null && data.child('owner_uid').val() === auth.uid",
+        ".write": "auth != null && (data.child('owner_uid').val() === auth.uid || (!data.exists() && newData.child('owner_uid').val() === auth.uid))"
+      }
+    },
+    "history": {
+      "$binId": {
+        ".read": "auth != null && root.child('trash_bins').child($binId).child('owner_uid').val() === auth.uid",
+        ".write": "auth != null && root.child('trash_bins').child($binId).child('owner_uid').val() === auth.uid"
+      }
+    }
+  }
+}

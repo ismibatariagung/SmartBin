@@ -1,0 +1,27 @@
+# ---------- Android / Gradle ----------
+*.iml
+.gradle/
+/local.properties
+local.properties
+/build
+/app/build
+/captures
+.externalNativeBuild
+.cxx
+*.apk
+*.aab
+*.keystore
+*.jks
+
+# ---------- Android Studio ----------
+/.idea/
+.DS_Store
+
+# ---------- Secret / kredensial ----------
+# Konfigurasi Firebase app — unduh sendiri dari Firebase Console (lihat README)
+app/google-services.json
+# Kredensial Firebase untuk ESP32 — salin dari secrets.example.h
+firmware/**/secrets.h
+
+# ---------- Arduino ----------
+firmware/**/build/

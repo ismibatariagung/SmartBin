@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:id="@+id/nav_home"
+        android:icon="@drawable/home"
+        android:title="Home"/>
+    <item
+        android:id="@+id/nav_config"
+        android:icon="@drawable/setting"
+        android:title="Konfigurasi"/>
+    <item
+        android:id="@+id/nav_history"
+        android:icon="@drawable/history"
+        android:title="Riwayat"/>
+    <item
+        android:id="@+id/nav_profile"
+        android:icon="@drawable/account_circle_24px"
+        android:title="Profil"/>
+</menu>

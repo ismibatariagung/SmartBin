@@ -1,0 +1,173 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.cardview.widget.CardView
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginStart="12dp"
+    android:layout_marginEnd="12dp"
+    android:layout_marginTop="6dp"
+    android:layout_marginBottom="6dp"
+    app:cardCornerRadius="14dp"
+    app:cardElevation="4dp"
+    app:cardBackgroundColor="#FFFFFF">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal">
+
+        <!-- Strip warna prioritas -->
+        <View
+            android:id="@+id/viewIndicator"
+            android:layout_width="6dp"
+            android:layout_height="match_parent"
+            android:background="#4CAF50"/>
+
+        <!-- Konten utama -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="14dp">
+
+            <!-- Baris atas: badge prioritas + status -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
+                android:layout_marginBottom="8dp">
+
+                <TextView
+                    android:id="@+id/tvPriorityBadge"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="#1  SEGERA ANGKUT"
+                    android:textSize="11sp"
+                    android:textStyle="bold"
+                    android:textColor="#C62828"
+                    android:letterSpacing="0.05"/>
+
+                <TextView
+                    android:id="@+id/tvStatus"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="BERBAHAYA"
+                    android:textSize="12sp"
+                    android:textStyle="bold"
+                    android:textColor="#C62828"
+                    android:background="@drawable/bg_status"
+                    android:paddingStart="10dp"
+                    android:paddingEnd="10dp"
+                    android:paddingTop="3dp"
+                    android:paddingBottom="3dp"/>
+            </LinearLayout>
+
+            <!-- Divider -->
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:background="#F5F5F5"
+                android:layout_marginBottom="10dp"/>
+
+            <!-- Nama pemilik -->
+            <TextView
+                android:id="@+id/tvOwner"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Nama Pemilik"
+                android:textSize="15sp"
+                android:textStyle="bold"
+                android:textColor="#212121"
+                android:layout_marginBottom="3dp"/>
+
+            <!-- Nomor rumah -->
+            <TextView
+                android:id="@+id/tvHouseNumber"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="📍 No. 1"
+                android:textSize="12sp"
+                android:textColor="#616161"
+                android:layout_marginBottom="2dp"/>
+
+            <!-- Alamat lengkap -->
+            <TextView
+                android:id="@+id/tvLocation"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Jl. Contoh No. 1"
+                android:textSize="12sp"
+                android:textColor="#757575"
+                android:layout_marginBottom="2dp"/>
+
+            <!-- Tipe alat -->
+            <TextView
+                android:id="@+id/tvType"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="🗑 Luar Ruangan"
+                android:textSize="11sp"
+                android:textColor="#9E9E9E"
+                android:layout_marginBottom="4dp"/>
+
+            <!-- Badge belum dikonfigurasi -->
+            <TextView
+                android:id="@+id/tvUnconfigured"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="⚠ Belum dikonfigurasi oleh pemilik"
+                android:textSize="11sp"
+                android:textColor="#E65100"
+                android:layout_marginBottom="6dp"
+                android:visibility="gone"/>
+
+            <!-- Divider -->
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:background="#F5F5F5"
+                android:layout_marginBottom="10dp"/>
+
+            <!-- Data sensor: Gas -->
+            <TextView
+                android:id="@+id/tvGas"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Gas: 0.0 ppm  |  ADC: 0"
+                android:textSize="12sp"
+                android:textColor="#424242"
+                android:layout_marginBottom="4dp"/>
+
+            <!-- Data sensor: Volume (outdoor only) -->
+            <TextView
+                android:id="@+id/tvFill"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Volume: 0%  |  Jarak: 0.0 cm"
+                android:textSize="12sp"
+                android:textColor="#424242"
+                android:layout_marginBottom="10dp"/>
+
+            <!-- Divider -->
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:background="#F5F5F5"
+                android:layout_marginBottom="8dp"/>
+
+            <!-- Rekomendasi tindakan -->
+            <TextView
+                android:id="@+id/tvAction"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="→ Tidak ada tindakan diperlukan."
+                android:textSize="12sp"
+                android:textStyle="italic"
+                android:textColor="#2E7D32"/>
+
+        </LinearLayout>
+    </LinearLayout>
+</androidx.cardview.widget.CardView>
